@@ -1,0 +1,47 @@
+name: Build and Release ration-expiration-date
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Stamp module.json
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const tag = process.env.RELEASE_TAG;
+            const repo = process.env.REPO;
+            const manifest = JSON.parse(fs.readFileSync("module.json", "utf8"));
+            manifest.version = tag.replace(/^v/, "");
+            manifest.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
+            manifest.download = `https://github.com/${repo}/releases/download/${tag}/ration-expiration-date.zip`;
+            fs.writeFileSync("module.json", JSON.stringify(manifest, null, 4) + "\n");
+          '
+
+      - name: Package module zip
+        run: |
+          mkdir -p staging/ration-expiration-date
+          cp -r module.json scripts README.md CHANGELOG.md staging/ration-expiration-date/
+          (cd staging && zip -r ../ration-expiration-date.zip ration-expiration-date)
+          rm -rf staging
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          files: |
+            ./module.json
+            ./ration-expiration-date.zip

@@ -1,3 +1,8 @@
+## [1.5.2] - 2026-12-03
+### Changed
+- Updated `manifest` URL in `module.json` to `releases/latest/download/module.json`.
+- Added GitHub Actions release workflow to package `ration-expiration-date.zip` and attach `module.json` and `ration-expiration-date.zip` to published releases.
+
 ## [1.5.1] - 2026-06-14
 ### Fixed
 - Item name matching no longer treats the dropped item name as a regular expression, which could throw on names containing special characters (e.g. parentheses) and break item creation.
@@ -95,6 +100,7 @@
 ### Initial release
 - Initial release with hard coded names and date spans.
 
+[1.5.2]: https://github.com/JustinFreitas/ration-expiration-date/compare/1.5.1...1.5.2
 [1.5.1]: https://github.com/JustinFreitas/ration-expiration-date/compare/1.5.0...1.5.1
 [1.5.0]: https://github.com/JustinFreitas/ration-expiration-date/compare/1.4.1...1.5.0
 [1.4.1]: https://github.com/JustinFreitas/ration-expiration-date/compare/1.4.0...1.4.1
