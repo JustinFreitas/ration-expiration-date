@@ -3,6 +3,12 @@ name: Build and Release ration-expiration-date
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag to build/upload'
+        required: true
+        default: '1.5.2'
 
 permissions:
   contents: write
@@ -17,7 +23,7 @@ jobs:
 
       - name: Stamp module.json
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag_name }}
           REPO: ${{ github.repository }}
         run: |
           node -e '
@@ -41,6 +47,7 @@ jobs:
       - name: Upload release assets
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ github.event.release.tag_name || inputs.tag_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
             ./module.json
